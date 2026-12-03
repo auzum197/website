@@ -37,10 +37,14 @@ import { Button } from "@/components/ui/button"
 
 ## Address signatures module
 
-The playground needs `src/assets/address-signatures.wasm`. CI builds it from `wasm/`. To build it for local work:
+The playground needs `src/assets/address-signatures.wasm`. `pnpm dev` and `pnpm build` build it from `wasm/` when it is absent. To build it again after a change in `wasm/`:
 
 ```bash
-wasm/build.sh
+pnpm wasm
 ```
 
-The build needs Rust 1.97.1 with `rust-src`, a clang with a WebAssembly backend (Homebrew LLVM on macOS), and `wasm-opt` from Binaryen.
+The build needs `rustup`, a clang with a WebAssembly backend, and `wasm-opt` from Binaryen. On macOS:
+
+```bash
+brew install llvm binaryen
+```
