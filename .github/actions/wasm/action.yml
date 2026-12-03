@@ -1,0 +1,25 @@
+name: Address signatures module
+description: Builds src/assets/address-signatures.wasm, or restores it from the cache.
+
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: src/assets/address-signatures.wasm
+        key: address-signatures-wasm-${{ hashFiles('wasm/**', '.github/actions/wasm/action.yml') }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BINARYEN: version_133
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes clang llvm
+        curl --fail --silent --show-error --location \
+          "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz" \
+          | tar --extract --gzip --directory "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/binaryen-$BINARYEN/bin" >> "$GITHUB_PATH"
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: wasm/build.sh

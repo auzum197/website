@@ -34,3 +34,17 @@ import { Button } from "@/components/ui/button"
   </body>
 </html>
 ```
+
+## Address signatures module
+
+The playground needs `src/assets/address-signatures.wasm`. `pnpm dev` and `pnpm build` build it from `wasm/` when it is absent. To build it again after a change in `wasm/`:
+
+```bash
+pnpm wasm
+```
+
+The build needs `rustup`, a clang with a WebAssembly backend, and `wasm-opt` from Binaryen. On macOS:
+
+```bash
+brew install llvm binaryen
+```

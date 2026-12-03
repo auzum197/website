@@ -101,6 +101,10 @@
   --scroll-pad: 0.5rem;
   --line-pad: 0.2rem;
   --note-gap: 2rem;
+  --field-radius: 8px;
+  --tab-slide: 180ms;
+  --spin: 600ms;
+  --verdict-min: 2.5rem;
 
   --og-pad: 64px;
   --og-gap: 24px;
@@ -194,4 +198,31 @@
   );
   background-size: calc(var(--pixel) * 2) calc(var(--pixel) * 2);
   opacity: 0.3;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(tab-indicator) {
+  animation-duration: var(--tab-slide);
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(tab-indicator) {
+    animation-duration: 0s;
+  }
 }

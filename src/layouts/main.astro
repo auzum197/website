@@ -5,6 +5,10 @@ import Logo from "@/components/logo.astro"
 import { SIZE } from "@/data/og"
 import { GITHUB } from "@/data/projects"
 import { DESCRIPTION, NAME } from "@/data/site"
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
+import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url"
+import jacquesFrancois from "@fontsource/jacques-francois/files/jacques-francois-latin-400-normal.woff2?url"
+import jacquard from "@fontsource/jacquard-12/files/jacquard-12-latin-400-normal.woff2?url"
 
 interface Props {
   title?: string
@@ -13,6 +17,7 @@ interface Props {
 const { title = NAME } = Astro.props
 const image = new URL("/og.png", Astro.site)
 const url = new URL(Astro.url.pathname, Astro.site)
+const fonts = [geist, geistMono, jacquesFrancois, jacquard]
 const column = "mx-auto w-full max-w-4xl px-6 sm:px-10"
 ---
 
@@ -35,6 +40,10 @@ const column = "mx-auto w-full max-w-4xl px-6 sm:px-10"
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={image} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {fonts.map((font) => (
+      <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
+    ))}
+    <slot name="head" />
     <title>{title}</title>
   </head>
   <body>

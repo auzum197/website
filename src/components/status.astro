@@ -1,0 +1,53 @@
+---
+import { IconCheck, IconLoader2, IconX } from "@tabler/icons-react"
+
+interface Props {
+  name: string
+  /** When the text shows. It is always there for screen readers. */
+  text?: "never" | "error" | "always"
+}
+
+const { name, text = "never" } = Astro.props
+const icon = { size: 16, stroke: 1.75, "aria-hidden": true } as const
+---
+
+<span
+  data-status={name}
+  data-state="idle"
+  data-show={text}
+  role="status"
+  class="status inline-flex min-w-0 items-start gap-2 text-sm leading-snug"
+>
+  <IconLoader2 {...icon} className="busy mt-0.5 shrink-0" />
+  <IconCheck {...icon} className="good mt-0.5 shrink-0" />
+  <IconX {...icon} className="bad mt-0.5 shrink-0" />
+  <span data-text></span>
+</span>
+
+<style>
+  .status :global(svg) {
+    display: none;
+  }
+  .status[data-state="busy"] :global(.busy),
+  .status[data-state="good"] :global(.good),
+  .status[data-state="bad"] :global(.bad) {
+    display: block;
+  }
+  .status :global(.busy) {
+    animation: spin var(--spin) linear infinite;
+  }
+  .status[data-show="never"] [data-text],
+  .status[data-show="error"]:not([data-state="bad"]) [data-text] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+</style>

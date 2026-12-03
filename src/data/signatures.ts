@@ -26,6 +26,24 @@ export const signers: readonly {
   { holder: "address", receive: false, spend: false },
 ]
 
+/** Placeholder links. */
+export const links: readonly { name: string; href: string }[] = [
+  { name: "ZIP", href: "/address-signatures" },
+  { name: "Pull request", href: "/address-signatures" },
+]
+
+/** What a valid signature of each scheme proves. */
+export const claims = {
+  spend: "The signer can spend from this address.",
+  receive: "The signer can see payments to this address.",
+} as const
+
+/** Name and text prefix of each scheme. */
+export const schemes = [
+  { kind: "spend", title: "Spend authority", prefix: "ZOrchAddrSig:" },
+  { kind: "receive", title: "Receive authority", prefix: "ZOrchRecvSig:" },
+] as const
+
 export const sections: readonly Section[] = [
   {
     title: "Receive-authority signature",
