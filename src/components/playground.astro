@@ -1,0 +1,188 @@
+---
+import Segmented from "@/components/segmented.astro"
+import Status from "@/components/status.astro"
+import { claims, schemes } from "@/data/signatures"
+
+const PHRASE = `${"abandon ".repeat(23)}art`
+const MESSAGE = "I control this address."
+
+const chains = [
+  { value: "mainnet", label: "Mainnet" },
+  { value: "testnet", label: "Testnet" },
+]
+const verdicts = Object.fromEntries(
+  schemes.flatMap((scheme) => [
+    [`data-claim-${scheme.kind}`, claims[scheme.kind]],
+    [`data-prefix-${scheme.kind}`, scheme.prefix],
+    [`data-title-${scheme.kind}`, scheme.title.toLowerCase().replace(" ", "-")],
+  ])
+)
+
+const card = "surface grid grid-cols-[minmax(0,1fr)] gap-4 p-5 sm:p-6"
+const head = "flex flex-wrap items-center justify-between gap-3"
+const heading = "text-lg leading-snug font-semibold"
+const label =
+  "mb-1.5 block font-mono text-sm leading-none text-muted-foreground"
+const input =
+  "block w-full rounded-(--field-radius) border bg-transparent px-2.5 py-2 font-mono text-base leading-snug break-all outline-none read-only:border-dashed focus-visible:border-foreground sm:text-sm"
+const press =
+  "h-8 cursor-pointer rounded-(--field-radius) border px-3 text-sm font-medium outline-none transition-[color,background-color,border-color,scale] duration-(--hover-fade) ease-out active:scale-[0.97] aria-busy:cursor-progress motion-reduce:active:scale-100"
+const button = `${press} hover:border-(--c) hover:text-(--c) focus-visible:border-foreground`
+const primary = `${press} border-foreground bg-foreground text-background hover:border-(--c) hover:bg-(--c) focus-visible:underline`
+const area = {
+  spellcheck: "false",
+  autocomplete: "off",
+  autocapitalize: "off",
+} as const
+---
+
+<div data-playground class="grid grid-cols-[minmax(0,1fr)] gap-4" {...verdicts}>
+  <section class={card}>
+    <div class={head}>
+      <h2 class={heading}>Signer</h2>
+      <Segmented name="signer-chain" legend="Signer network" options={chains} />
+    </div>
+    <label>
+      <span class={label}>Seed phrase</span>
+      <textarea
+        data-field="phrase"
+        rows="3"
+        class={input}
+        {...area}
+      >{PHRASE}</textarea>
+    </label>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-action="generate" class={button}>
+        Generate
+      </button>
+      <button
+        type="button"
+        data-action="example"
+        data-phrase={PHRASE}
+        data-message={MESSAGE}
+        class={button}
+      >
+        Load example
+      </button>
+      <Status name="keys" text="error" />
+    </div>
+    <label>
+      <span class={label}>Address</span>
+      <textarea
+        data-field="address"
+        rows="3"
+        readonly
+        class={input}
+        {...area}
+      ></textarea>
+    </label>
+    <label>
+      <span class={label}>Message</span>
+      <input
+        data-field="message"
+        type="text"
+        value={MESSAGE}
+        autocomplete="off"
+        class={input}
+      />
+    </label>
+    {schemes.map((scheme) => (
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-mono text-sm leading-none text-muted-foreground">
+            {scheme.title}
+          </h3>
+          <div class="flex items-center gap-2">
+            <Status name={`sign-${scheme.kind}`} text="error" />
+            <button
+              type="button"
+              data-action={`sign-${scheme.kind}`}
+              class={primary}
+            >
+              Sign
+            </button>
+          </div>
+        </div>
+        <textarea
+          data-field={`${scheme.kind}-signature`}
+          rows={scheme.kind === "spend" ? 5 : 2}
+          readonly
+          aria-label={`${scheme.title} signature`}
+          class={input}
+          {...area}
+        />
+      </div>
+    ))}
+  </section>
+
+  {schemes.map((scheme) => (
+    <section class={card}>
+      <div class={head}>
+        <h2 class={heading}>Verify {scheme.title.toLowerCase()}</h2>
+        <Segmented
+          name={`verify-${scheme.kind}-chain`}
+          legend={`Network to verify ${scheme.title.toLowerCase()}`}
+          options={chains}
+        />
+      </div>
+      <label>
+        <span class={label}>Address</span>
+        <textarea
+          data-field={`verify-${scheme.kind}-address`}
+          rows="3"
+          class={input}
+          {...area}
+        />
+      </label>
+      <label>
+        <span class={label}>Message</span>
+        <input
+          data-field={`verify-${scheme.kind}-message`}
+          type="text"
+          autocomplete="off"
+          class={input}
+        />
+      </label>
+      <label>
+        <span class={label}>Signature</span>
+        <textarea
+          data-field={`verify-${scheme.kind}-signature`}
+          rows={scheme.kind === "spend" ? 5 : 2}
+          class={input}
+          {...area}
+        />
+      </label>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-action={`verify-${scheme.kind}`}
+          class={primary}
+        >
+          Verify
+        </button>
+        <button
+          type="button"
+          data-action={`fill-${scheme.kind}`}
+          class={button}
+        >
+          Fill from signer
+        </button>
+      </div>
+      <p class="min-h-(--verdict-min)">
+        <Status name={`verdict-${scheme.kind}`} text="always" />
+      </p>
+    </section>
+  ))}
+</div>
+
+<style>
+  textarea {
+    resize: vertical;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dash) transparent;
+  }
+</style>
+
+<script>
+  import "@/scripts/playground"
+</script>

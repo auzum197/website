@@ -34,3 +34,13 @@ import { Button } from "@/components/ui/button"
   </body>
 </html>
 ```
+
+## Address signatures module
+
+The playground needs `src/assets/address-signatures.wasm`. CI builds it from `wasm/`. To build it for local work:
+
+```bash
+wasm/build.sh
+```
+
+The build needs Rust 1.97.1 with `rust-src`, a clang with a WebAssembly backend (Homebrew LLVM on macOS), and `wasm-opt` from Binaryen.

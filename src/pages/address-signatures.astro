@@ -2,14 +2,30 @@
 import "katex/dist/katex.min.css"
 import katex from "katex"
 import { IconCheck, IconX } from "@tabler/icons-react"
-import Layout from "@/layouts/main.astro"
+import Layout from "@/layouts/signatures.astro"
 import KeyTree from "@/components/key-tree.astro"
-import { projects } from "@/data/projects"
 import { sections, signers } from "@/data/signatures"
+import katexMainRegular from "katex/dist/fonts/KaTeX_Main-Regular.woff2?url"
+import katexMainItalic from "katex/dist/fonts/KaTeX_Main-Italic.woff2?url"
+import katexMathItalic from "katex/dist/fonts/KaTeX_Math-Italic.woff2?url"
+import katexSansSerifRegular from "katex/dist/fonts/KaTeX_SansSerif-Regular.woff2?url"
+import katexTypewriterRegular from "katex/dist/fonts/KaTeX_Typewriter-Regular.woff2?url"
+import katexSize1Regular from "katex/dist/fonts/KaTeX_Size1-Regular.woff2?url"
+import katexAMSRegular from "katex/dist/fonts/KaTeX_AMS-Regular.woff2?url"
+import katexCaligraphicRegular from "katex/dist/fonts/KaTeX_Caligraphic-Regular.woff2?url"
 
 const STAGGER_CAP = 8
 
-const project = projects.find((entry) => entry.href === "/address-signatures")
+const fonts = [
+  katexMainRegular,
+  katexMainItalic,
+  katexMathItalic,
+  katexSansSerifRegular,
+  katexTypewriterRegular,
+  katexSize1Regular,
+  katexAMSRegular,
+  katexCaligraphicRegular,
+]
 
 const render = (math: string): string =>
   math.trim() === ""
@@ -40,93 +56,90 @@ let order = 1
 const step = (): string => `--i:${Math.min(order++, STAGGER_CAP)}`
 ---
 
-<Layout title="Address signatures · auzum197">
-  <div class="doc" style={`--c:${project?.color}`}>
-    <h1 class="enter text-2xl leading-snug font-semibold">
-      Address signatures
-    </h1>
-    <p class="enter mt-1 leading-snug text-muted-foreground">
-      Sign messages with Orchard keys.
-    </p>
-    {sections.map((section) => (
-      <section class="mt-10">
-        <h2 class="enter text-lg leading-snug font-semibold" style={step()}>
-          {section.title}
-        </h2>
-        <div class="mt-4 divide-y border-t">
-          {section.blocks.map((block) => (
-            <div class="enter py-5" style={step()}>
-              {block.label && (
-                <h3 class="mb-4 font-mono text-sm leading-none text-muted-foreground">
-                  {block.label}
-                </h3>
-              )}
-              <div>
-                <div class="scroll">
-                  {"math" in block ? (
-                    <div class="math">
-                      {lines(block.math).map((line, index) => (
-                        <div class="line" data-level={block.levels?.[index]}>
-                          <span class="left" set:html={line.left} />
-                          <span set:html={line.right} />
-                          <span class="aside" set:html={line.note} />
-                        </div>
-                      ))}
-                    </div>
-                  ) : block.figure === "signers" ? (
-                    <table class="text-sm">
-                      <thead>
-                        <tr class="font-mono text-muted-foreground">
-                          <th>Holder of</th>
-                          <th>Receive authority</th>
-                          <th>Spend authority</th>
+<Layout current="spec">
+  <Fragment slot="head">
+    {fonts.map((font) => (
+      <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
+    ))}
+  </Fragment>
+  {sections.map((section) => (
+    <section class="mt-10">
+      <h2 class="enter text-lg leading-snug font-semibold" style={step()}>
+        {section.title}
+      </h2>
+      <div class="mt-4 divide-y border-t">
+        {section.blocks.map((block) => (
+          <div class="enter py-5" style={step()}>
+            {block.label && (
+              <h3 class="mb-4 font-mono text-sm leading-none text-muted-foreground">
+                {block.label}
+              </h3>
+            )}
+            <div>
+              <div class="scroll">
+                {"math" in block ? (
+                  <div class="math">
+                    {lines(block.math).map((line, index) => (
+                      <div class="line" data-level={block.levels?.[index]}>
+                        <span class="left" set:html={line.left} />
+                        <span set:html={line.right} />
+                        <span class="aside" set:html={line.note} />
+                      </div>
+                    ))}
+                  </div>
+                ) : block.figure === "signers" ? (
+                  <table class="text-sm">
+                    <thead>
+                      <tr class="font-mono text-muted-foreground">
+                        <th>Holder of</th>
+                        <th>Receive authority</th>
+                        <th>Spend authority</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {signers.map((signer) => (
+                        <tr>
+                          <td class="font-mono">{signer.holder}</td>
+                          {[signer.receive, signer.spend].map((can) => (
+                            <td>
+                              {typeof can === "string" ? (
+                                can
+                              ) : can ? (
+                                <>
+                                  <IconCheck
+                                    size={16}
+                                    stroke={1.75}
+                                    aria-hidden="true"
+                                  />
+                                  <span class="sr-only">yes</span>
+                                </>
+                              ) : (
+                                <>
+                                  <IconX
+                                    size={16}
+                                    stroke={1.75}
+                                    aria-hidden="true"
+                                    className="opacity-30"
+                                  />
+                                  <span class="sr-only">no</span>
+                                </>
+                              )}
+                            </td>
+                          ))}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {signers.map((signer) => (
-                          <tr>
-                            <td class="font-mono">{signer.holder}</td>
-                            {[signer.receive, signer.spend].map((can) => (
-                              <td>
-                                {typeof can === "string" ? (
-                                  can
-                                ) : can ? (
-                                  <>
-                                    <IconCheck
-                                      size={16}
-                                      stroke={1.75}
-                                      aria-hidden="true"
-                                    />
-                                    <span class="sr-only">yes</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <IconX
-                                      size={16}
-                                      stroke={1.75}
-                                      aria-hidden="true"
-                                      className="opacity-30"
-                                    />
-                                    <span class="sr-only">no</span>
-                                  </>
-                                )}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <KeyTree mode={block.figure} />
-                  )}
-                </div>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <KeyTree mode={block.figure} />
+                )}
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-    ))}
-  </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
 </Layout>
 
 <style is:global>
@@ -195,6 +208,9 @@ const step = (): string => `--i:${Math.min(order++, STAGGER_CAP)}`
     .enter {
       animation: enter var(--enter) var(--ease-out) backwards;
       animation-delay: calc(var(--i, 0) * var(--stagger));
+    }
+    :global([data-swap]) .enter {
+      animation: none;
     }
     @keyframes enter {
       from {

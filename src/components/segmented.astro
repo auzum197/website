@@ -1,0 +1,27 @@
+---
+interface Props {
+  name: string
+  legend: string
+  options: readonly { value: string; label: string }[]
+}
+
+const { name, legend, options } = Astro.props
+---
+
+<fieldset>
+  <legend class="sr-only">{legend}</legend>
+  <div class="inline-flex overflow-hidden rounded-(--field-radius) border">
+    {options.map((option, index) => (
+      <label class="cursor-pointer px-3 py-1.5 text-sm leading-snug transition-colors duration-(--hover-fade) has-checked:bg-foreground has-checked:text-background has-focus-visible:underline">
+        <input
+          type="radio"
+          name={name}
+          value={option.value}
+          checked={index === 0}
+          class="sr-only"
+        />
+        {option.label}
+      </label>
+    ))}
+  </div>
+</fieldset>
